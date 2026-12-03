@@ -1,0 +1,24 @@
+{
+  "strongest_benchmark": "seasonal_naive_weekly",
+  "sarima_order": [
+    3,
+    0,
+    5
+  ],
+  "sarima_seasonal_order": [
+    0,
+    1,
+    2,
+    24
+  ],
+  "feature_model_final_set": "3_time+lags+rolling",
+  "interval_coverage": {
+    "sarima_95%": 0.9583333333333334,
+    "sarimax_95%": 0.9583333333333334
+  },
+  "test_period": [
+    "2010-11-12 00:00:00",
+    "2010-11-25 23:00:00"
+  ],
+  "foundation_model_included": false
+}

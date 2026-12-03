@@ -1,0 +1,7 @@
+series,n,ADF_stat,ADF_p,ADF_lags,KPSS_stat,KPSS_p,verdict
+"raw, full training period (4 years)",34224,-14.17,0.0,51,1.292,0.01,mixed (ADF: no unit root; KPSS: not level-stationary)
+"raw, last 8 weeks",1344,-4.508,0.0002,23,0.588,0.024,mixed (ADF: no unit root; KPSS: not level-stationary)
+first difference ∇y,1343,-14.193,0.0,23,0.042,0.1,stationary
+seasonal difference ∇₂₄y,1320,-12.986,0.0,23,0.011,0.1,stationary
+∇∇₂₄y (both),1319,-9.292,0.0,23,0.087,0.1,stationary
+weekly difference ∇₁₆₈y,1176,-5.3,0.0,22,0.086,0.1,stationary

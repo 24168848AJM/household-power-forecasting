@@ -1,0 +1,6 @@
+feature_set,n_features,max_depth,learning_rate,n_estimators,validation_MAE,test_MAE,realistic_forecast
+1_time_only,10,4,0.03,400,0.5838172258268747,0.44967566362363953,True
+2_time+lags,15,4,0.03,400,0.5770223236062697,0.45880819196365186,True
+3_time+lags+rolling,20,4,0.03,400,0.5671043689238646,0.46758248422514825,True
+4_+lagged_electrical,29,4,0.03,400,0.594097286213343,0.49641717456716394,True
+5_conditional_(realised_future_electrical),32,4,0.08,400,0.01892816835604017,0.01627917115518024,False

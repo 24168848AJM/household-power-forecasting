@@ -1,0 +1,27 @@
+# Raw and processed data are NOT committed (≈130 MB). Recreate with: python scripts/download_data.py
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Large model files
+outputs/model_objects/*
+!outputs/model_objects/.gitkeep
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Never commit secrets (e.g. a TimeGPT / Hugging Face token)
+.env
+*.key

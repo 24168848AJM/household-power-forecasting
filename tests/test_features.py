@@ -37,3 +37,16 @@ def test_conditional_group_is_separate():
     assert groups["conditional"] and all(c.endswith("_now") for c in groups["conditional"])
     for name, gs in F.FEATURE_SETS.items():
         assert ("conditional" in gs) == ("conditional" in name)
+
+
+def test_electrical_features_do_not_use_future_values():
+    """Changing the electrical variables from t onwards must not change the lagged electrical features that day."""
+    df = _df()
+    t = df.index[24 * 40]
+    a = F.make_feature_table(df)
+    df2 = df.copy()
+    df2.loc[t:, cfg.ELECTRICAL_VARS] = 1000.0
+    b = F.make_feature_table(df2)
+    cols = F.feature_groups(a.columns)["electrical"]
+    window = slice(t, t + pd.Timedelta(hours=23))
+    pd.testing.assert_frame_equal(a.loc[window, cols], b.loc[window, cols])

@@ -60,10 +60,15 @@ def run_feature_model(df, test_start):
     final_set = FM.select_final_set(ablation)
     cond_set = [s for s in F.FEATURE_SETS if "conditional" in s][0]
     forecasts = pd.DataFrame({"feature_model": preds[final_set], "feature_model_conditional": preds[cond_set]})
-    model, cols = models[final_set]
-    _, val, _ = FM.split_periods(table, test_start)
-    importance = FM.grouped_permutation_importance(model, val[cols], val[cfg.TARGET])
-    return forecasts, ablation, final_set, importance
+    _, cols = models[final_set]
+    train, val, _ = FM.split_periods(table, test_start)
+    # Importance is measured on the validation period with a model fitted on the TRAINING period only
+    # (the final model has seen the validation days, which would make its importances in-sample).
+    params = ablation.set_index("feature_set").loc[final_set, ["max_depth", "learning_rate", "n_estimators"]]
+    imp_model = FM.make_model(int(params["max_depth"]), float(params["learning_rate"]), int(params["n_estimators"]))
+    imp_model.fit(train[cols], train[cfg.TARGET])
+    importance = FM.grouped_permutation_importance(imp_model, val[cols], val[cfg.TARGET])
+    return forecasts, ablation, final_set, importance, models[final_set]
 
 
 def run_pipeline(refit_grid=False, run_foundation=True, make_figures=True):
@@ -80,7 +85,7 @@ def run_pipeline(refit_grid=False, run_foundation=True, make_figures=True):
     fc = fc.join(run_benchmarks(y, origins))
     sar, sar_fits, sar_spec, stage1, stage2 = run_sarima(df, train, origins, refit_grid)
     fc = fc.join(sar)
-    feat, ablation, final_set, importance = run_feature_model(df, test.index[0])
+    feat, ablation, final_set, importance, (final_model, final_cols) = run_feature_model(df, test.index[0])
     fc = fc.join(feat)
     if run_foundation:
         fnd = FD.run_or_load_foundation(y, origins)
@@ -100,10 +105,12 @@ def run_pipeline(refit_grid=False, run_foundation=True, make_figures=True):
                        for m in table["model"] if m != bench])
     coverage = {"sarima_95%": E.interval_coverage(fc["actual"], fc["sarima_lower95"], fc["sarima_upper95"]),
                 "sarimax_95%": E.interval_coverage(fc["actual"], fc["sarimax_lower95"], fc["sarimax_upper95"])}
-    if "foundation_model_q10" in fc:
-        coverage["foundation_80%"] = E.interval_coverage(fc["actual"], fc["foundation_model_q10"], fc["foundation_model_q90"])
+    for m in ("foundation_model", "foundation_model_calendar"):
+        if f"{m}_q10" in fc:
+            coverage[f"{m}_80%"] = E.interval_coverage(fc["actual"], fc[f"{m}_q10"], fc[f"{m}_q90"])
     err_hour = E.error_by_hour(fc[point_cols])
-    resid_lb = E.ljung_box(sar_fits["sarima"].resid.iloc[cfg.DAILY_PERIOD + 1:])
+    resid = sar_fits["sarima"].resid.iloc[cfg.DAILY_PERIOD + 1:]       # drop the start-up of the seasonal difference
+    resid_lb = E.ljung_box(resid)
     future = S.future_forecast(y, sar_spec["order"], sar_spec["seasonal_order"])
 
     # 12. save outputs
@@ -121,6 +128,12 @@ def run_pipeline(refit_grid=False, run_foundation=True, make_figures=True):
                "foundation_model_included": "foundation_model" in fc}
     (cfg.METRICS_DIR / "run_summary.json").write_text(json.dumps(summary, indent=2, default=str))
 
+    # fitted model objects (small files): SARIMA parameters and the final XGBoost model
+    sar_fits["sarima"].params.rename("estimate").to_csv(cfg.MODEL_DIR / "sarima_parameters.csv")
+    if hasattr(final_model, "save_model"):
+        final_model.save_model(cfg.MODEL_DIR / "feature_model_xgboost.json")
+    (cfg.MODEL_DIR / "feature_model_columns.json").write_text(json.dumps(final_cols, indent=2))
+
     if make_figures:
         groups = {"Benchmarks": ["seasonal_naive_daily", "seasonal_naive_weekly", "naive", "mean", "drift"],
                   "SARIMA / SARIMAX": ["sarima", "sarimax", "sarimax_conditional"],
@@ -129,13 +142,15 @@ def run_pipeline(refit_grid=False, run_foundation=True, make_figures=True):
         groups = {k: v for k, v in groups.items() if any(m in fc for m in v)}
         P.save(P.plot_all_models_grid(fc, groups), "forecast_comparison.png")
         last = fc.loc[origins[-1]:]
-        main = [bench, "sarimax", "feature_model", "foundation_model"]
+        best_fm = "foundation_model_calendar" if "foundation_model_calendar" in fc else "foundation_model"
+        main = [bench, "sarima", "feature_model", best_fm]
         P.save(P.plot_forecasts(last, main, history=y.loc[origins[-1] - pd.Timedelta(days=3): origins[-1] - pd.Timedelta(hours=1)],
-                                intervals={"sarimax": ("sarimax_lower95", "sarimax_upper95", "SARIMAX 95% interval"),
-                                           "foundation_model": ("foundation_model_q10", "foundation_model_q90", "Chronos-2 80% interval")},
+                                intervals={"sarima": ("sarima_lower95", "sarima_upper95", "SARIMA 95% interval"),
+                                           best_fm: (f"{best_fm}_q10", f"{best_fm}_q90", "Chronos-2 80% interval")},
                                 title=f"Final 24-hour forecast ({origins[-1]:%d %b %Y}) with uncertainty"), "final_day_forecast.png")
         P.save(P.plot_metric_bars(table, bench), "model_comparison_mase.png")
-        P.save(P.plot_error_by_hour(err_hour, [bench, "sarimax", "feature_model", "foundation_model"]), "error_diagnostics.png")
+        P.save(P.plot_error_by_hour(err_hour, main), "error_diagnostics.png")
+        P.save(P.plot_acf_pacf(resid, lags=200, title="of SARIMA residuals"), "residual_acf.png")
         P.save(P.plot_importance(importance), "feature_importance.png")
         P.save(sar_fits["sarima"].plot_diagnostics(figsize=(12, 8), lags=48), "residual_diagnostics_sarima.png")
 

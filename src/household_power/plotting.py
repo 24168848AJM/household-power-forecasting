@@ -158,7 +158,7 @@ def plot_importance(imp, top=20):
     ax.barh(t["feature"], t["importance"], xerr=t["std"], color=[group_col.get(g, "grey") for g in t["group"]])
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in group_col.values()]
     ax.legend(handles, group_col.keys(), title="Feature group", loc="lower right")
-    ax.set_xlabel("Permutation importance: increase in validation MAE (kW) when shuffled")
+    ax.set_xlabel("Permutation importance: increase in validation MAE (kW) when shuffled\n(model fitted on the training period only)")
     ax.set_title("Feature importance of the final feature-based model")
     fig.tight_layout()
     return fig

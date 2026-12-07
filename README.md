@@ -110,7 +110,7 @@ test p-value vs that benchmark (absolute errors).
 |---|---|---|---|---|---|---|
 | **SARIMA(3,0,5)(0,1,2)₂₄** | genuine forecast | **0.438** | 0.640 | **0.684** | **+23.7%** | 0.049 |
 | SARIMAX + calendar | genuine forecast | 0.449 | 0.655 | 0.702 | +21.7% | 0.063 |
-| XGBoost (time + lags + rolling) | genuine forecast | 0.468 | **0.633** | 0.731 | +18.5% | 0.071 |
+| XGBoost (time + lags + rolling) | genuine forecast | 0.465 | 0.638 | 0.728 | +18.8% | 0.060 |
 | **Chronos-2 + calendar covariates** | genuine forecast | **0.401** | **0.604** | **0.627** | **+30.1%** | 0.009 |
 | Chronos-2 zero-shot (target only) | genuine forecast | 0.402 | 0.609 | 0.630 | +29.8% | 0.010 |
 | Seasonal naive, weekly | benchmark | 0.573 | 0.832 | 0.897 | 0 | – |
@@ -119,7 +119,7 @@ test p-value vs that benchmark (absolute errors).
 | Naive | benchmark | 0.809 | 1.094 | 1.266 | −41.1% | 0.001 |
 | Drift | benchmark | 0.810 | 1.095 | 1.266 | −41.2% | 0.001 |
 | SARIMAX conditional | *conditional (not a forecast)* | 0.016 | 0.028 | 0.025 | +97.2% | <0.001 |
-| XGBoost conditional | *conditional (not a forecast)* | 0.016 | 0.044 | 0.025 | +97.2% | <0.001 |
+| XGBoost conditional | *conditional (not a forecast)* | 0.017 | 0.046 | 0.026 | +97.1% | <0.001 |
 
 SARIMA 95% interval coverage on the test period: 95.8%.
 

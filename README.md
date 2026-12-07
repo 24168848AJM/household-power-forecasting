@@ -63,7 +63,7 @@ household-power-forecasting/
 
 ### Option B: on your own computer
 ```bash
-git clone https://github.com/<your-username>/household-power-forecasting.git
+git clone https://github.com/24168848AJM/household-power-forecasting.git
 cd household-power-forecasting
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -111,7 +111,8 @@ test p-value vs that benchmark (absolute errors).
 | **SARIMA(3,0,5)(0,1,2)₂₄** | genuine forecast | **0.438** | 0.640 | **0.684** | **+23.7%** | 0.049 |
 | SARIMAX + calendar | genuine forecast | 0.449 | 0.655 | 0.702 | +21.7% | 0.063 |
 | XGBoost (time + lags + rolling) | genuine forecast | 0.468 | **0.633** | 0.731 | +18.5% | 0.071 |
-| Chronos-2 zero-shot | genuine forecast | *run notebook 06* | | | | |
+| **Chronos-2 + calendar covariates** | genuine forecast | **0.401** | **0.604** | **0.627** | **+30.1%** | 0.009 |
+| Chronos-2 zero-shot (target only) | genuine forecast | 0.402 | 0.609 | 0.630 | +29.8% | 0.010 |
 | Seasonal naive, weekly | benchmark | 0.573 | 0.832 | 0.897 | 0 | – |
 | Seasonal naive, daily | benchmark | 0.585 | 0.906 | 0.915 | −2.0% | 0.908 |
 | Mean | benchmark | 0.678 | 0.838 | 1.061 | −18.3% | 0.123 |

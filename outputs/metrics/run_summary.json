@@ -15,7 +15,8 @@
   "interval_coverage": {
     "sarima_95%": 0.9583333333333334,
     "sarimax_95%": 0.9583333333333334,
-    "foundation_80%": 0.7202380952380952
+    "foundation_model_80%": 0.7202380952380952,
+    "foundation_model_calendar_80%": 0.7440476190476191
   },
   "test_period": [
     "2010-11-12 00:00:00",

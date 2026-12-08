@@ -261,7 +261,7 @@ SARIMA fits are selected.
 
 ## Use of AI tools
 
-AI assistance (Anthropic's Claude) was used to help develop, test and debug the code, in line with the module's
+AI assistance was used to help develop, test and debug the code, in line with the module's
 AI-use policy.
 
 ## Data licence and citation
